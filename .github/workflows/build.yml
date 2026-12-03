@@ -1,0 +1,93 @@
+name: Platform88 build and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: platform88
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Prepare files
+        id: prep
+        run: |
+          set -e
+          rm -rf build-src site && mkdir build-src site
+          unzip -q android.zip -d build-src
+          cp index.html build-src/app/src/main/assets/index.html
+          cp -r build-src/app/src/main/assets/. site/
+          MIN=$(cat build-src/tools/min_native.txt 2>/dev/null || echo 22)
+          python3 build-src/tools/make_manifest.py site site/version.json "$MIN"
+          cp site/version.json build-src/app/src/main/assets/web-manifest.json
+          touch site/.nojekyll
+          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo first)
+          echo "$CHANGED"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || echo "$CHANGED" | grep -qE '^(first|android\.zip|\.github/workflows/build\.yml)$'; then
+            echo "apk=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "apk=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+
+      - uses: actions/setup-java@v4
+        if: steps.prep.outputs.apk == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build signed APK
+        if: steps.prep.outputs.apk == 'true'
+        env:
+          PLATFORM88_PASSWORD: ${{ secrets.PLATFORM88_PASSWORD }}
+        run: |
+          set -e
+          if [ -z "$PLATFORM88_PASSWORD" ]; then echo "::error::Secret PLATFORM88_PASSWORD is missing"; exit 1; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in build-src/signing/release.jks.enc -out "$RUNNER_TEMP/release.jks" -pass env:PLATFORM88_PASSWORD
+          OWNER=$(echo "${{ github.repository_owner }}" | tr 'A-Z' 'a-z')
+          REPO="${{ github.event.repository.name }}"
+          if [ "$(echo "$REPO" | tr 'A-Z' 'a-z')" = "$OWNER.github.io" ]; then URL="https://$OWNER.github.io/"; else URL="https://$OWNER.github.io/$REPO/"; fi
+          export PLATFORM88_WEB_URL="$URL"
+          export PLATFORM88_VERSION_CODE=$((21 + ${{ github.run_number }}))
+          export PLATFORM88_VERSION_NAME="1.4.${{ github.run_number }}"
+          export PLATFORM88_KEYSTORE="$RUNNER_TEMP/release.jks"
+          export PLATFORM88_STORE_PASSWORD="$PLATFORM88_PASSWORD"
+          export PLATFORM88_KEY_PASSWORD="$PLATFORM88_PASSWORD"
+          export PLATFORM88_KEY_ALIAS="platform88-release-2026"
+          cd build-src
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleRelease
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | tee "$RUNNER_TEMP/cert.txt"
+          grep -qi "f2e6cb2e85913c16d4b8846e0176e0581921d743fd5bf0e7fd5fe2f52064982a" "$RUNNER_TEMP/cert.txt"
+          cp "$APK" "$GITHUB_WORKSPACE/Platform88.apk"
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Publish APK
+        if: steps.prep.outputs.apk == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Platform88 APK ${{ github.run_number }}
+          files: Platform88.apk
+          make_latest: true
