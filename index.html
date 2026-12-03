@@ -7823,7 +7823,7 @@ window.tgOpen=function(){
  if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function'){
   try{window.AndroidApp.openUrl(direct);return}catch(e){}
  }
- if(/Android/i.test(navigator.userAgent||'')){location.href=direct;return}
+ if(/Android/i.test(navigator.userAgent||'')&&!window.AndroidApp){location.href=direct;return}
  location.href=TG_CH
 };
 window.tgShare=async function(){var t='حمّل تطبيق منصة الأستاذ الرقمية، وآخر نسخة منه تجدها في هذه القناة:';try{if(navigator.share)await navigator.share({title:'منصة الأستاذ الرقمية',text:t,url:TG_CH});else{await navigator.clipboard.writeText(t+'\n'+TG_CH);if(window.toast)toast('تم نسخ رابط القناة')}}catch(e){}};
