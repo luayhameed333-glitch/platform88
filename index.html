@@ -12976,7 +12976,7 @@ html body #dock#dock button[data-t="set"] .i.ico{outline:1px solid rgba(242,210,
      +['a','b','c'].map(k=>cell(val(s,k,cm))).join('')+cell(cm.sa)+cell(s.x===''||s.x==null?null:s.x)+cell(cm.fn)
      +'<td class="wsw" style="'+TD+nf+'font-size:'+(10.5+fs*.6).toFixed(1)+'px;'+(cm.fn!=null&&cm.fn<50?'color:#c81e1e;':'')+'">'+words(cm.fn)+'</td><td class="wsnt" style="'+TD+nf+'font-size:'+(10.5+fs*.6).toFixed(1)+'px">'+E(note)+'</td></tr>'}).join('');
    if(p===N-1){const SR=(l,f)=>'<tr><td colspan="2" style="'+TD+'background:#f4f6fc;font:800 12px '+ff+';text-align:right;padding-right:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact">'+l+'</td>'+COLS.map(([k])=>'<td style="'+TD+'background:#f4f6fc;font:800 '+(12.5+fs*.5)+'px '+ff+';-webkit-print-color-adjust:exact;print-color-adjust:exact">'+f(S[k])+'</td>').join('')+'<td style="'+TD+'background:#f4f6fc"></td><td style="'+TD+'background:#f4f6fc"></td></tr>';
-    rows+=SR('المشتركون',s=>D(s.n))+SR('الناجحون',s=>D(s.p))+SR('الراسبون',s=>D(s.f))+SR('نسبة النجاح',s=>s.r==null?'':'٪'+D(s.r))}
+    rows+=SR('المشتركون',s=>s.n?D(s.n):'')+SR('الناجحون',s=>s.n?D(s.p):'')+SR('الراسبون',s=>s.n?D(s.f):'')+SR('نسبة النجاح',s=>s.r==null?'':'٪'+D(s.r))}
    out+='<div class="lxpg" dir="rtl" style="width:793.7px;height:1122.5px;box-sizing:border-box;padding:28px 26px 20px;background:#fff;color:#111;font-family:Cairo,Arial,sans-serif;overflow:hidden;page-break-after:always;break-after:page">'
     +WST.head(c)+'<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:7px">'+cg+'<thead>'+thead+'</thead><tbody>'+rows+'</tbody></table>'
     +(N>1?'<div style="text-align:center;font:600 11px '+ff+';color:#666;margin-top:6px">صفحة '+D(p+1)+' من '+D(N)+'</div>':'')+'</div>'}
