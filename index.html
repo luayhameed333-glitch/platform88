@@ -11844,21 +11844,23 @@ html body .gx-ov .gx-fld,html body .gx-dlg .gx-fld{background:#fff!important;col
 </style>
 <div id="gxPrint"></div>
 <script id="gxs-v21-js">
-/* ===== ترتيب أبجدي تلقائي + ملء باقي الورقة ===== */
+/* ===== ترتيب الأسماء + ملء باقي الورقة ===== */
+/* الأسماء تبقى مثل ما انلصقت/انكتبت؛ الترتيب الأبجدي فقط لما يضغط «ترتيب أبجدي» */
 const GXS=(function(){
+ const AUTO=false;
  const $=id=>document.getElementById(id),D=n=>{try{return grD(n)}catch(e){return String(n)}},say=m=>{try{toast(m)}catch(e){}};
  const cmp=(a,b)=>(!a.n)-(!b.n)||((a.n&&b.n)?lxCmp(a,b):0);
- function sortNow(c,isGr){if(!c||c.ord==='man'||!c.st||c.st.length<2)return false;const s=c.st.map((x,i)=>[x,i]).sort((a,b)=>cmp(a[0],b[0])||a[1]-b[1]).map(x=>x[0]);if(s.every((x,i)=>x===c.st[i]))return false;c.st=s;busy=true;try{isGr?grSave():slSave()}finally{busy=false}if(isGr){try{grDraw()}catch(e){}}return true}
+ function sortNow(c,isGr){if(!AUTO||!c||c.ord==='man'||!c.st||c.st.length<2)return false;const s=c.st.map((x,i)=>[x,i]).sort((a,b)=>cmp(a[0],b[0])||a[1]-b[1]).map(x=>x[0]);if(s.every((x,i)=>x===c.st[i]))return false;c.st=s;busy=true;try{isGr?grSave():slSave()}finally{busy=false}if(isGr){try{grDraw()}catch(e){}}return true}
  let busy=false;
  /* عند كل حفظ: الطالب الجديد أو المعدَّل اسمه يأخذ مكانه الأبجدي */
- window.GXH={};{window.GXH.sl=function(SS){if(!busy){try{const c=slC();if(c&&c.ord!=='man'&&c.st.length>1){const s=c.st.map((x,i)=>[x,i]).sort((a,b)=>cmp(a[0],b[0])||a[1]-b[1]).map(x=>x[0]);if(!s.every((x,i)=>x===c.st[i])){c.st=s;setTimeout(()=>{try{if(!document.querySelector('#sll [contenteditable]:focus'))slList()}catch(e){}},0)}}}catch(e){}}const r=SS();try{decor('sl')}catch(e){}return r}}
- {window.GXH.gr=function(GS){let ch=false;if(!busy){try{const c=grC();if(c&&c.ord!=='man'&&c.st.length>1){const s=c.st.map((x,i)=>[x,i]).sort((a,b)=>cmp(a[0],b[0])||a[1]-b[1]).map(x=>x[0]);if(!s.every((x,i)=>x===c.st[i])){c.st=s;ch=true}}}catch(e){}}const r=GS();try{decor()}catch(e){}if(ch)setTimeout(()=>{try{const a=document.activeElement;if(!(a&&a.closest&&a.closest('#grt')))grDraw()}catch(e){}},0);return r}}
+ window.GXH={};{window.GXH.sl=function(SS){if(AUTO&&!busy){try{const c=slC();if(c&&c.ord!=='man'&&c.st.length>1){const s=c.st.map((x,i)=>[x,i]).sort((a,b)=>cmp(a[0],b[0])||a[1]-b[1]).map(x=>x[0]);if(!s.every((x,i)=>x===c.st[i])){c.st=s;setTimeout(()=>{try{if(!document.querySelector('#sll [contenteditable]:focus'))slList()}catch(e){}},0)}}}catch(e){}}const r=SS();try{decor('sl')}catch(e){}return r}}
+ {window.GXH.gr=function(GS){let ch=false;if(AUTO&&!busy){try{const c=grC();if(c&&c.ord!=='man'&&c.st.length>1){const s=c.st.map((x,i)=>[x,i]).sort((a,b)=>cmp(a[0],b[0])||a[1]-b[1]).map(x=>x[0]);if(!s.every((x,i)=>x===c.st[i])){c.st=s;ch=true}}}catch(e){}}const r=GS();try{decor()}catch(e){}if(ch)setTimeout(()=>{try{const a=document.activeElement;if(!(a&&a.closest&&a.closest('#grt')))grDraw()}catch(e){}},0);return r}}
  /* الترتيب اليدوي يوقف التلقائي، و«ترتيب أبجدي» يرجّعه */
- function wrapMan(name,get,save,manFlag){const o=window[name];if(typeof o!=='function')return;window[name]=function(){const r=o.apply(this,arguments);try{const c=get();if(c&&manFlag()&&c.ord!=='man'){c.ord='man';busy=true;try{save()}finally{busy=false}say('الترتيب صار يدوياً — الأسماء الجديدة تُضاف بآخر القائمة')}decor()}catch(e){}return r};(0,eval)(name+'=window["'+name+'"]')}
+ function wrapMan(name,get,save,manFlag){const o=window[name];if(typeof o!=='function')return;window[name]=function(){const r=o.apply(this,arguments);try{const c=get();if(AUTO&&c&&manFlag()&&c.ord!=='man'){c.ord='man';busy=true;try{save()}finally{busy=false}say('الترتيب صار يدوياً — الأسماء الجديدة تُضاف بآخر القائمة')}decor()}catch(e){}return r};(0,eval)(name+'=window["'+name+'"]')}
  wrapMan('slManual',()=>slC(),()=>slSave(),()=>slMan);wrapMan('grManual',()=>grC(),()=>grSave(),()=>grMan);
  function wrapSort(name,get){const o=window[name];if(typeof o!=='function')return;window[name]=function(){const c=get(),self=this,a=arguments,go=()=>{if(c)delete c.ord;const r=o.apply(self,a);try{decor()}catch(e){}return r};
-   if(c&&c.ord==='man'){GXI.sure('الرجوع للترتيب الأبجدي التلقائي يلغي ترتيبك اليدوي لهذه القائمة. نكمل؟','نعم، رتّب أبجدياً',false).then(ok=>{if(ok){go();say('✓ الترتيب أبجدي تلقائي')}});return}
-   if(c&&c.st.length>1&&c.st.every((x,i,A)=>!i||cmp(A[i-1],x)<=0)){say('الأسماء مرتبة أبجدياً تلقائياً ✓');return}return go()};(0,eval)(name+'=window["'+name+'"]')}
+   if(AUTO&&c&&c.ord==='man'){GXI.sure('الرجوع للترتيب الأبجدي التلقائي يلغي ترتيبك اليدوي لهذه القائمة. نكمل؟','نعم، رتّب أبجدياً',false).then(ok=>{if(ok){go();say('✓ الترتيب أبجدي تلقائي')}});return}
+   if(c&&c.st.length>1&&c.st.every((x,i,A)=>!i||cmp(A[i-1],x)<=0)){say('الأسماء مرتبة أبجدياً ✓');return}return go()};(0,eval)(name+'=window["'+name+'"]')}
  wrapSort('slSort',()=>slC());wrapSort('grSort',()=>grC());
  const TG=window.slToGrDo;if(typeof TG==='function'){window.slToGrDo=function(){const l=slC(),r=TG.apply(this,arguments);try{const g=grC();if(g&&l&&g.sourceListId===l.id){if(l.ord==='man')g.ord='man';else delete g.ord;busy=true;try{grSave()}finally{busy=false}}}catch(e){}return r};(0,eval)('slToGrDo=window.slToGrDo')}
  /* عدد الحقول في الورقة */
@@ -11872,13 +11874,13 @@ const GXS=(function(){
     if(!b){const w=document.createElement('div');w.className='row gx-fill';w.innerHTML='<button type="button" id="gxFillL" style="flex:1 1 100%"></button>';row.parentNode.insertBefore(w,row);b=$('gxFillL');b.addEventListener('click',()=>{const cc=slC(),kk=rest(cc.st.length,perL());if(!kk){say('الورقة ممتلئة ('+D(perL())+' اسماً). لإضافة ورقة جديدة اكتب العدد واضغط «إضافة عدد من الحقول»');return}inp.value=kk;slAddBlank()});
      const ab=row.querySelector('[onclick="slAddBlank()"]');if(ab)ab.innerHTML='➕ إضافة عدد من الحقول الفارغة';inp.value=5;inp.setAttribute('aria-label','عدد الحقول الفارغة المطلوب إضافتها')}
     b.textContent=k?('⬜ ملء باقي الورقة ('+pl(k,'حقل','حقلان','حقول','حقلاً')+')'):'⬜ الورقة ممتلئة — '+D(perL())+' اسماً';b.className=k?'':'o'}
-   const hd=document.querySelector('#slb .slhd');if(c&&hd){let o=hd.parentNode.querySelector(':scope>.gx-ord');if(!o){o=document.createElement('div');o.className='gx-ord';hd.parentNode.insertBefore(o,hd.nextSibling)}o.classList.toggle('man',c.ord==='man');o.innerHTML='<i></i>'+(c.ord==='man'?'الترتيب: يدوي — اضغط «ترتيب أبجدي» للرجوع للتلقائي':'الترتيب: أبجدي تلقائي — أي اسم جديد يأخذ مكانه')}}catch(e){}
+   const hd=document.querySelector('#slb .slhd');if(c&&hd){let o=hd.parentNode.querySelector(':scope>.gx-ord');if(!o){o=document.createElement('div');o.className='gx-ord';hd.parentNode.insertBefore(o,hd.nextSibling)}o.classList.toggle('man',true);o.innerHTML='<i></i>'+'الترتيب: مثل ما أدخلتها — اضغط «ترتيب أبجدي» إذا تريدها أبجدية'}}catch(e){}
   /* سجل الدرجات */
   try{const c=grC(),inp=$('grbn');if(c&&inp){const row=inp.closest('.row'),per=perG(c),k=rest(c.st.length,per);let b=$('gxFillG');
     if(!b){const w=document.createElement('div');w.className='row gx-fill';w.innerHTML='<button type="button" id="gxFillG" style="flex:1 1 100%"></button>';row.parentNode.insertBefore(w,row);b=$('gxFillG');b.addEventListener('click',()=>{const cc=grC(),pp=perG(cc),kk=rest(cc.st.length,pp);if(!kk){say('الورقة ممتلئة ('+D(pp)+' طالباً). لإضافة ورقة جديدة اكتب العدد واضغط «إضافة عدد من الصفوف»');return}inp.value=kk;grAddBlank()});
      const ab=row.querySelector('[onclick="grAddBlank()"]');if(ab)ab.innerHTML='➕ إضافة عدد من الصفوف الفارغة';inp.value=5}
     b.textContent=k?('⬜ ملء باقي الورقة ('+pl(k,'صف','صفّان','صفوف','صفاً')+')'):'⬜ الورقة ممتلئة — '+D(per)+' طالباً';b.className=k?'':'o'}
-   const f=$('gxFmt');if(c&&f){let o=f.querySelector(':scope>.gx-ord');if(!o){o=document.createElement('div');o.className='gx-ord';f.insertBefore(o,f.firstChild)}o.classList.toggle('man',c.ord==='man');o.innerHTML='<i></i>'+(c.ord==='man'?'الترتيب: يدوي — اضغط «ترتيب أبجدي» للرجوع للتلقائي':'الترتيب: أبجدي تلقائي — أي طالب جديد يأخذ مكانه')}}catch(e){}
+   const f=$('gxFmt');if(c&&f){let o=f.querySelector(':scope>.gx-ord');if(!o){o=document.createElement('div');o.className='gx-ord';f.insertBefore(o,f.firstChild)}o.classList.toggle('man',true);o.innerHTML='<i></i>'+'الترتيب: مثل ما أدخلتها — اضغط «ترتيب أبجدي» إذا تريدها أبجدية'}}catch(e){}
  }
  return {sortNow,decor,rest,perL,perG};
 })();
