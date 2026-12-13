@@ -13144,6 +13144,7 @@ html body #dock#dock button[data-t="set"] .i.ico{outline:1px solid rgba(242,210,
  try{ensure()}catch(e){}
 })();
 </script><script id="pzm-v51-js">/* ===== معاينات الأوراق: قرص وتحريك بالإصبع نديرهما بأنفسنا (بدل اعتماد المتصفح) =====
+   الورقة داخل المعاينة ما تحبس السحب: السحب بإصبع واحد ينتقل للمعاينة فتنزل بين الصفحات طبيعياً
    بعد التقريب يصير التحريك بإصبع واحد يمين/يسار/فوق/تحت مضموناً، مع انزلاق ناعم، ونقرتان = تقريب/رجوع */
 (function(){
  const GS='#grpv,#smpv,#plpv,#lxpv';
@@ -13180,7 +13181,7 @@ html body #dock#dock button[data-t="set"] .i.ico{outline:1px solid rgba(242,210,
   if(e.touches&&e.touches.length)return;const s=S;S=null;e.stopPropagation();
   if(s.m==='pan'&&Date.now()-s.t<80){let vx=s.vx*16,vy=s.vy*16;const g=s.g;const step=()=>{vx*=.94;vy*=.94;if(Math.abs(vx)<.4&&Math.abs(vy)<.4){raf=0;return}g.scrollLeft-=vx;g.scrollTop-=vy;raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}};
  addEventListener('touchend',end,{capture:true,passive:true});addEventListener('touchcancel',end,{capture:true,passive:true});
- const st=document.createElement('style');st.textContent='#grpv.pz-on,#smpv.pz-on,#plpv.pz-on,#lxpv.pz-on{touch-action:none!important;overscroll-behavior:contain}#grpv.pz-on .pinch-page,#smpv.pz-on .pinch-page,#plpv.pz-on .pinch-page,#lxpv.pz-on .pinch-page{touch-action:none!important}#grpv .pinch-page,#smpv .pinch-page,#plpv .pinch-page,#lxpv .pinch-page{touch-action:pan-x pan-y}';document.head.appendChild(st);
+ const st=document.createElement('style');st.textContent='#grpv.pz-on,#smpv.pz-on,#plpv.pz-on,#lxpv.pz-on{touch-action:none!important;overscroll-behavior:contain}#grpv.pz-on .pinch-page,#smpv.pz-on .pinch-page,#plpv.pz-on .pinch-page,#lxpv.pz-on .pinch-page{touch-action:none!important}#grpv .pinch-page,#smpv .pinch-page,#plpv .pinch-page,#lxpv .pinch-page{touch-action:pan-x pan-y;overscroll-behavior:auto!important}';document.head.appendChild(st);
 })();
 </script><style id="adm-v53">#adb{padding:2px 0 90px}
 
