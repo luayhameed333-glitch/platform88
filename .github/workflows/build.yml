@@ -32,6 +32,8 @@ jobs:
           unzip -q android.zip -d build-src
           cp index.html build-src/app/src/main/assets/index.html
           cp -r build-src/app/src/main/assets/. site/
+          # ملفات التثبيت كتطبيق (manifest و sw.js والأيقونات ومكتبة الدخول بـ Google)
+          if [ -d web ]; then cp -r web/. site/; fi
           MIN=$(cat build-src/tools/min_native.txt 2>/dev/null || echo 22)
           python3 build-src/tools/make_manifest.py site site/version.json "$MIN"
           cp site/version.json build-src/app/src/main/assets/web-manifest.json
